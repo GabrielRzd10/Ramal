@@ -385,7 +385,7 @@
                 <tr>
                     <td colspan="2" style="text-align: right; font-size: 12px; color: #64748b; padding-top: 5px;">
                         <strong>Data de Geração:</strong> <span id="prop-data">--</span> &bull; 
-                        <strong>Ref:</strong> PROP-ENG-<span id="prop-ref">--</span>
+                        <strong>Ref:</strong> <span id="prop-ref">--</span>
                     </td>
                 </tr>
             </table>
@@ -997,6 +997,41 @@
             return val.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
         }
 
+        // FUNÇÃO DE GERAÇÃO DE NÚMERO SEQUENCIAL MENSAL PERSISTENTE
+        function gerarNumeroPropostaMensal() {
+            const agora = new Date();
+            const ano = agora.getFullYear();
+            const mes = String(agora.getMonth() + 1).padStart(2, '0'); // Garante 2 dígitos para o mês (01 a 12)
+            
+            // Identificador do período atual (Ex: "2026-07")
+            const periodoAtual = `${ano}-${mes}`;
+            
+            // Chaves no armazenamento do navegador
+            const chavePeriodoSalvo = 'prop_periodo_atual';
+            const chaveSequencia = 'prop_sequencia_atual';
+            
+            let periodoSalvo = localStorage.getItem(chavePeriodoSalvo);
+            let sequencia = parseInt(localStorage.getItem(chaveSequencia) || '0', 10);
+            
+            // Se o mês ou ano mudou em relação ao último registro, reinicia a contagem para 1
+            if (periodoSalvo !== periodoAtual) {
+                sequencia = 1;
+                localStorage.setItem(chavePeriodoSalvo, periodoAtual);
+            } else {
+                // Incrementa o sequencial do mês atual
+                sequencia += 1;
+            }
+            
+            // Salva o novo valor da sequência
+            localStorage.setItem(chaveSequencia, sequencia);
+            
+            // Formata o número sequencial com 4 dígitos (ex: 1 vira "0001")
+            const sequenciaFormatada = String(sequencia).padStart(4, '0');
+            
+            // Retorna a estrutura completa solicitada: PROP-ENG-ANO-MÊS-XXXX
+            return `PROP-ENG-${ano}-${mes}-${sequenciaFormatada}`;
+        }
+
         // PREPARAÇÃO DO PDF COM BLOQUEIOS DE SEGURANÇA
         function generateProposal() {
             const dist = document.getElementById('input-dist').value;
@@ -1040,7 +1075,9 @@
             document.getElementById('prop-padrão-titulo').innerText = tituloPadrao;
 
             document.getElementById('prop-data').innerText = new Date().toLocaleDateString('pt-PT');
-            document.getElementById('prop-ref').innerText = Math.floor(1000 + Math.random() * 9000);
+            
+            // Substituição da lógica randômica antiga pela nova numeração sequencial mensal persistente
+            document.getElementById('prop-ref').innerText = gerarNumeroPropostaMensal();
 
             document.getElementById('prop-dist').innerText = dist;
             document.getElementById('prop-desconto-m').innerText = metragemDesconto;
