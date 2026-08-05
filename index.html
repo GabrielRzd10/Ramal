@@ -476,17 +476,14 @@
                 <h3 style="font-size: 13px; font-weight: 800; color: #1e293b; text-transform: uppercase; margin-top: 0; margin-bottom: 18px; border-bottom: 2px solid #cbd5e1; padding-bottom: 6px;">Composição Comercial</h3>
                 <table style="width: 100%; font-size: 14px; line-height: 2.4;" id="prop-composition-table">
                     <tr>
-                        <td style="color: #475569;">Valor de Aquisição de Cabo de Ramal (<span id="prop-metros-cobrados">--</span>m cobráveis):</td>
+                        <td style="color: #475569;">Valor do Ramal (Cabo + Mão de Obra) (<span id="prop-metros-cobrados">--</span>m cobráveis):</td>
                         <td style="font-weight: bold; text-align: right; color: #0f172a;" id="prop-v-ramal">--</td>
                     </tr>
                     <tr>
                         <td style="color: #475569;">Valor de Aquisição de Postes:</td>
                         <td style="font-weight: bold; text-align: right; color: #0f172a;" id="prop-v-postes">--</td>
                     </tr>
-                    <tr>
-                        <td style="color: #475569;">Mão de Obra de Infraestrutura e Lançamento:</td>
-                        <td style="font-weight: bold; text-align: right; color: #0f172a;" id="prop-v-mo">--</td>
-                    </tr>
+                    <!-- Linha de Mão de Obra individual removida conforme solicitação -->
                     <tr>
                         <td style="color: #475569; border-bottom: 1px solid #e2e8f0; padding-bottom: 12px;">Materiais Adicionais e Conectores de Fixação:</td>
                         <td style="font-weight: bold; text-align: right; color: #0f172a; border-bottom: 1px solid #e2e8f0; padding-bottom: 12px;" id="prop-v-add">--</td>
@@ -532,6 +529,9 @@
     <script>
         // Memória de Estado Global da Aplicação
         let currentTab = 'bifasico';
+        let globalMetrosCobraveis = 0;
+        let globalValorRamal = 0;
+        let globalValorMO = 0;
 
         // Tabelas oficiais de capacidade de corrente por bitola
         const currentCapacityTables = {
@@ -788,7 +788,6 @@
 
         let activeAdicionaisList = [];
         let activeAdicionaisTotal = 0;
-        let globalMetrosCobraveis = 0;
 
         function openMaterialsModal() {
             const modal = document.getElementById('materials-modal');
@@ -845,6 +844,7 @@
             let correnteCalculada = 0;
             let secaoQT = 0;
             let tableKey = 'bifasico';
+            let valorMO = 0;
 
             // 1. CÁLCULOS DE CORRENTE E QT POR ABA
             if (currentTab === 'bifasico') {
@@ -879,6 +879,9 @@
                 valorMO = globalMetrosCobraveis * 12;
             }
 
+            // Guardar valores globais para uso na proposta
+            globalValorMO = valorMO;
+
             // 2. DETERMINAR SEÇÃO COMERCIAL POR QT E POR CORRENTE
             const bitolaQT = getBitolaComercial(secaoQT);
             const bitolaCorrente = getBitolaPorCorrente(correnteCalculada, tableKey);
@@ -896,6 +899,8 @@
                 const tipoCabo = (currentTab === 'bifasico') ? 'triplex' : 'quadruplex';
                 valorRamal = pricingDB.cabos[ramalEscolhido][tipoCabo] * globalMetrosCobraveis;
             }
+
+            globalValorRamal = valorRamal;
 
             // 4. SUGESTÃO INTELIGENTE DE POSTES (Z10)
             let postesSugeridos = 1;
@@ -1064,9 +1069,7 @@
             const secaoCorrente = document.getElementById('out-secao-corrente').innerText;
             const bitola = document.getElementById('out-ramal-escolhido').innerText;
 
-            const vRamal = document.getElementById('fin-ramal').innerText;
             const vPostes = document.getElementById('fin-poste').innerText;
-            const vMO = document.getElementById('fin-mo').innerText;
             const vAdd = document.getElementById('fin-adicional').innerText;
             const vTotal = document.getElementById('fin-total').innerText;
 
@@ -1113,14 +1116,14 @@
             if(bitola === "CONSULTAR ENGENHARIA") {
                 document.getElementById('prop-v-ramal').innerText = "Engenharia";
                 document.getElementById('prop-v-postes').innerText = "Engenharia";
-                document.getElementById('prop-v-mo').innerText = "Engenharia";
                 document.getElementById('prop-v-add').innerText = "Engenharia";
                 document.getElementById('prop-v-total').innerText = "Solicitar orçamento para engenharia";
                 document.getElementById('prop-v-total').style.color = "#ea580c"; 
             } else {
-                document.getElementById('prop-v-ramal').innerText = vRamal;
+                // Soma o valor do cabo + mão de obra na linha de aquisição do ramal do PDF
+                const valorRamalComMO = globalValorRamal + globalValorMO;
+                document.getElementById('prop-v-ramal').innerText = formatBRL(valorRamalComMO);
                 document.getElementById('prop-v-postes').innerText = vPostes;
-                document.getElementById('prop-v-mo').innerText = vMO;
                 document.getElementById('prop-v-add').innerText = vAdd;
                 document.getElementById('prop-v-total').innerText = vTotal;
                 document.getElementById('prop-v-total').style.color = "#16a34a"; 
