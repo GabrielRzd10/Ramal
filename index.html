@@ -100,6 +100,18 @@
                         </div>
 
                         <div class="space-y-5">
+                            <!-- Novos Campos: Cliente e Vendedor -->
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-sm font-bold text-slate-700 mb-1">Nome do Cliente</label>
+                                    <input type="text" id="input-cliente" value="Cliente Exemplo" class="w-full bg-slate-50 border border-slate-200 focus:border-indigo-500 focus:bg-white rounded-xl py-3 px-4 text-slate-900 font-bold outline-none transition text-sm">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-bold text-slate-700 mb-1">Vendedor / Resp.</label>
+                                    <input type="text" id="input-vendedor" value="Equipe Comercial" class="w-full bg-slate-50 border border-slate-200 focus:border-indigo-500 focus:bg-white rounded-xl py-3 px-4 text-slate-900 font-bold outline-none transition text-sm">
+                                </div>
+                            </div>
+
                             <!-- Distância -->
                             <div>
                                 <label class="block text-sm font-bold text-slate-700 mb-1" id="lbl-distancia">Comprimento do Ramal (B5)</label>
@@ -395,8 +407,16 @@
                 <tr>
                     <!-- Bloco 1: Dados do Cliente e Projeto -->
                     <td style="width: 50%; vertical-align: top; padding-right: 20px;">
-                        <h3 style="font-size: 12px; font-weight: 800; color: #94a3b8; text-transform: uppercase; margin-bottom: 12px; border-bottom: 1px solid #e2e8f0; padding-bottom: 4px;">Informações de Campo</h3>
+                        <h3 style="font-size: 12px; font-weight: 800; color: #94a3b8; text-transform: uppercase; margin-bottom: 12px; border-bottom: 1px solid #e2e8f0; padding-bottom: 4px;">Informações de Campo & Cliente</h3>
                         <table style="width: 100%; font-size: 13px; line-height: 2.2;">
+                            <tr>
+                                <td style="color: #64748b;">Cliente:</td>
+                                <td style="font-weight: bold; text-align: right;"><span id="prop-cliente">--</span></td>
+                            </tr>
+                            <tr>
+                                <td style="color: #64748b;">Resp. Comercial:</td>
+                                <td style="font-weight: bold; text-align: right;"><span id="prop-vendedor">--</span></td>
+                            </tr>
                             <tr>
                                 <td style="color: #64748b;">Distância Linear do Ramal:</td>
                                 <td style="font-weight: bold; text-align: right;"><span id="prop-dist">--</span> m</td>
@@ -1001,39 +1021,33 @@
         function gerarNumeroPropostaMensal() {
             const agora = new Date();
             const ano = agora.getFullYear();
-            const mes = String(agora.getMonth() + 1).padStart(2, '0'); // Garante 2 dígitos para o mês (01 a 12)
+            const mes = String(agora.getMonth() + 1).padStart(2, '0');
             
-            // Identificador do período atual (Ex: "2026-07")
             const periodoAtual = `${ano}-${mes}`;
             
-            // Chaves no armazenamento do navegador
             const chavePeriodoSalvo = 'prop_periodo_atual';
             const chaveSequencia = 'prop_sequencia_atual';
             
             let periodoSalvo = localStorage.getItem(chavePeriodoSalvo);
             let sequencia = parseInt(localStorage.getItem(chaveSequencia) || '0', 10);
             
-            // Se o mês ou ano mudou em relação ao último registro, reinicia a contagem para 1
             if (periodoSalvo !== periodoAtual) {
                 sequencia = 1;
                 localStorage.setItem(chavePeriodoSalvo, periodoAtual);
             } else {
-                // Incrementa o sequencial do mês atual
                 sequencia += 1;
             }
             
-            // Salva o novo valor da sequência
             localStorage.setItem(chaveSequencia, sequencia);
-            
-            // Formata o número sequencial com 4 dígitos (ex: 1 vira "0001")
             const sequenciaFormatada = String(sequencia).padStart(4, '0');
             
-            // Retorna a estrutura completa solicitada: PROP-ENG-ANO-MÊS-XXXX
             return `PROP-ENG-${ano}-${mes}-${sequenciaFormatada}`;
         }
 
         // PREPARAÇÃO DO PDF COM BLOQUEIOS DE SEGURANÇA
         function generateProposal() {
+            const cliente = document.getElementById('input-cliente').value || 'Cliente não informado';
+            const vendedor = document.getElementById('input-vendedor').value || 'Não informado';
             const dist = document.getElementById('input-dist').value;
             const metragemDesconto = document.getElementById('input-desconto-metragem').value;
             const pot = document.getElementById('input-pot').value;
@@ -1073,11 +1087,12 @@
             }
 
             document.getElementById('prop-padrão-titulo').innerText = tituloPadrao;
-
             document.getElementById('prop-data').innerText = new Date().toLocaleDateString('pt-PT');
-            
-            // Substituição da lógica randômica antiga pela nova numeração sequencial mensal persistente
             document.getElementById('prop-ref').innerText = gerarNumeroPropostaMensal();
+
+            // Atribuindo dados do Cliente e Vendedor na Proposta Impressa
+            document.getElementById('prop-cliente').innerText = cliente;
+            document.getElementById('prop-vendedor').innerText = vendedor;
 
             document.getElementById('prop-dist').innerText = dist;
             document.getElementById('prop-desconto-m').innerText = metragemDesconto;
@@ -1093,7 +1108,6 @@
             document.getElementById('prop-secao-corrente').innerText = secaoCorrente;
             document.getElementById('prop-bitola').innerText = bitola;
 
-            // Se for consultar engenharia, mostramos mensagens específicas no PDF
             if(bitola === "CONSULTAR ENGENHARIA") {
                 document.getElementById('prop-v-ramal').innerText = "Engenharia";
                 document.getElementById('prop-v-postes').innerText = "Engenharia";
@@ -1110,7 +1124,6 @@
                 document.getElementById('prop-v-total').style.color = "#16a34a"; 
             }
 
-            // Renderizar detalhamento de materiais adicionais no PDF
             const breakdownTable = document.getElementById('prop-materials-breakdown-table');
             const breakdownRow = document.getElementById('prop-materials-breakdown-row');
             breakdownTable.innerHTML = '';
