@@ -1024,35 +1024,29 @@
             return val.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
         }
 
-        // FUNÇÃO DE GERAÇÃO DE NÚMERO SEQUENCIAL MENSAL PERSISTENTE
-        function gerarNumeroPropostaMensal() {
-            const agora = new Date();
-            const ano = agora.getFullYear();
-            const mes = String(agora.getMonth() + 1).padStart(2, '0');
+        // FUNÇÃO DE GERAÇÃO DE NÚMERO SEQUENCIAL CENTRALIZADO (GOOGLE APPS SCRIPT)
+        async function gerarNumeroPropostaCentralizado() {
+            // Insira abaixo a URL gerada na publicação do Web App do Apps Script
+            const urlWebapp = "https://script.google.com/macros/s/AKfycbwGKF2rN5QqBt5TDFidxcmBiur3XZ3tpYNhuwxyI8oTDZqiKRzyfdiRLqwgndelHyIa/exec";
             
-            const periodoAtual = `${ano}-${mes}`;
-            
-            const chavePeriodoSalvo = 'prop_periodo_atual';
-            const chaveSequencia = 'prop_sequencia_atual';
-            
-            let periodoSalvo = localStorage.getItem(chavePeriodoSalvo);
-            let sequencia = parseInt(localStorage.getItem(chaveSequencia) || '0', 10);
-            
-            if (periodoSalvo !== periodoAtual) {
-                sequencia = 1;
-                localStorage.setItem(chavePeriodoSalvo, periodoAtual);
-            } else {
-                sequencia += 1;
+            try {
+                const response = await fetch(urlWebapp);
+                const data = await response.json();
+                
+                if (data.proposalNumber) {
+                    return data.proposalNumber;
+                } else {
+                    throw new Error(data.error || "Erro desconhecido ao gerar número.");
+                }
+            } catch (error) {
+                console.error("Falha ao conectar com o servidor central:", error);
+                alert("Não foi possível obter o número sequencial centralizado. Verifique sua conexão.");
+                return "PROP-ENG-ERRO-CONEXAO";
             }
-            
-            localStorage.setItem(chaveSequencia, sequencia);
-            const sequenciaFormatada = String(sequencia).padStart(4, '0');
-            
-            return `PROP-ENG-${ano}-${mes}-${sequenciaFormatada}`;
         }
 
         // PREPARAÇÃO DO PDF COM BLOQUEIOS DE SEGURANÇA
-        function generateProposal() {
+        async function generateProposal() {
             const cliente = document.getElementById('input-cliente').value || 'Cliente não informado';
             const vendedor = document.getElementById('input-vendedor').value || 'Não informado';
             const dist = document.getElementById('input-dist').value;
@@ -1093,7 +1087,9 @@
 
             document.getElementById('prop-padrão-titulo').innerText = tituloPadrao;
             document.getElementById('prop-data').innerText = new Date().toLocaleDateString('pt-PT');
-            document.getElementById('prop-ref').innerText = gerarNumeroPropostaMensal();
+            
+            // Obtém o número sequencial centralizado via Google Sheets de forma assíncrona
+            document.getElementById('prop-ref').innerText = await gerarNumeroPropostaCentralizado();
 
             // Atribuindo dados do Cliente e Vendedor na Proposta Impressa
             document.getElementById('prop-cliente').innerText = cliente;
