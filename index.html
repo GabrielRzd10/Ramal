@@ -114,7 +114,7 @@
 
                             <!-- Distância -->
                             <div>
-                                <label class="block text-sm font-bold text-slate-700 mb-1" id="lbl-distancia">Comprimento do Ramal (B5)</label>
+                                <label class="block text-sm font-bold text-slate-700 mb-1" id="lbl-distancia">Comprimento do Ramal</label>
                                 <div class="relative">
                                     <input type="number" id="input-dist" value="100" min="1" oninput="calculate()" class="w-full bg-slate-50 border border-slate-200 focus:border-indigo-500 focus:bg-white rounded-xl py-3 pl-4 pr-12 text-slate-900 font-black outline-none transition">
                                     <span class="absolute right-4 top-3.5 text-slate-400 text-sm font-black">m</span>
@@ -142,14 +142,14 @@
 
                             <div id="pot-misto-container" class="hidden space-y-4">
                                 <div>
-                                    <label class="block text-sm font-bold text-slate-700 mb-1">Inversores Bifásicos (B22)</label>
+                                    <label class="block text-sm font-bold text-slate-700 mb-1">Inversores Bifásicos</label>
                                     <div class="relative">
                                         <input type="number" id="input-pot-bi" value="5" step="0.1" min="0" oninput="calculate()" class="w-full bg-slate-50 border border-slate-200 focus:border-indigo-500 focus:bg-white rounded-xl py-3 pl-4 pr-12 text-slate-900 font-black outline-none transition">
                                         <span class="absolute right-4 top-3.5 text-slate-400 text-sm font-black">kW</span>
                                     </div>
                                 </div>
                                 <div>
-                                    <label class="block text-sm font-bold text-slate-700 mb-1">Inversores Trifásicos (B23)</label>
+                                    <label class="block text-sm font-bold text-slate-700 mb-1">Inversores Trifásicos</label>
                                     <div class="relative">
                                         <input type="number" id="input-pot-tri" value="15" step="0.1" min="0" oninput="calculate()" class="w-full bg-slate-50 border border-slate-200 focus:border-indigo-500 focus:bg-white rounded-xl py-3 pl-4 pr-12 text-slate-900 font-black outline-none transition">
                                         <span class="absolute right-4 top-3.5 text-slate-400 text-sm font-black">kW</span>
@@ -159,7 +159,7 @@
 
                             <!-- Tensão -->
                             <div>
-                                <label class="block text-sm font-bold text-slate-700 mb-1" id="lbl-tensao">Tensão do Sistema (B7)</label>
+                                <label class="block text-sm font-bold text-slate-700 mb-1" id="lbl-tensao">Tensão do Sistema</label>
                                 <select id="input-tensao" onchange="calculate()" class="w-full bg-slate-50 border border-slate-200 focus:border-indigo-500 focus:bg-white rounded-xl py-3 px-4 text-slate-900 font-black outline-none transition appearance-none">
                                     <!-- Options populated dynamically -->
                                 </select>
@@ -168,13 +168,21 @@
                             <!-- Quantidade de Postes Utilizada -->
                             <div>
                                 <div class="flex justify-between items-center mb-1">
-                                    <label class="block text-sm font-bold text-slate-700">Qtd. de Postes Utilizada (Z10)</label>
+                                    <label class="block text-sm font-bold text-slate-700">Qtd. de Postes Utilizada</label>
                                     <span class="text-xs font-black bg-indigo-50 text-indigo-600 px-2.5 py-0.5 rounded-full" id="sugestao-postes-badge">Sugerido: --</span>
                                 </div>
                                 <input type="number" id="input-postes" value="4" min="0" oninput="calculate()" class="w-full bg-slate-50 border border-slate-200 focus:border-indigo-500 focus:bg-white rounded-xl py-3 px-4 text-slate-900 font-black outline-none transition">
                             </div>
                         </div>
                     </div>
+
+                    <label class="flex items-start gap-3 bg-slate-50 border border-slate-200 rounded-xl p-4 cursor-pointer">
+                        <input type="checkbox" id="input-incluir-mo" checked onchange="calculate()" class="mt-0.5 h-5 w-5 accent-indigo-600">
+                        <span>
+                            <span class="block text-sm font-bold text-slate-700">Incluir mão de obra na proposta</span>
+                            <span class="block text-[11px] text-slate-400 mt-1 font-semibold">Desmarque para gerar a proposta só com os materiais.</span>
+                        </span>
+                    </label>
 
                     <div class="bg-indigo-50 border border-indigo-100 p-4 rounded-xl text-xs text-indigo-900 space-y-1">
                         <p class="font-bold"><i class="fa-solid fa-circle-info mr-1 text-indigo-600"></i>Regra de Distribuição de Postes:</p>
@@ -249,7 +257,7 @@
                                     <span id="fin-ramal" class="font-bold text-slate-200">R$ 0,00</span>
                                 </div>
                                 <div class="flex justify-between border-b border-slate-800 pb-2">
-                                    <span class="text-slate-400 font-semibold">Valor dos Postes:</span>
+                                    <span id="lbl-fin-poste" class="text-slate-400 font-semibold">Valor dos Postes:</span>
                                     <span id="fin-poste" class="font-bold text-slate-200">R$ 0,00</span>
                                 </div>
                                 <div class="flex justify-between border-b border-slate-800 pb-2">
@@ -332,7 +340,7 @@
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <!-- Preço de Cabos -->
                     <div class="space-y-4">
-                        <h3 class="font-bold text-sm text-slate-800 border-b border-slate-100 pb-1">Preço Metro de Cabo (Y/Z)</h3>
+                        <h3 class="font-bold text-sm text-slate-800 border-b border-slate-100 pb-1">Preço Metro de Cabo</h3>
                         <div class="max-h-72 overflow-y-auto">
                             <table class="w-full text-sm">
                                 <thead>
@@ -480,7 +488,7 @@
                         <td style="font-weight: bold; text-align: right; color: #0f172a;" id="prop-v-ramal">--</td>
                     </tr>
                     <tr>
-                        <td style="color: #475569;">Valor de Aquisição de Postes:</td>
+                        <td style="color: #475569;" id="prop-lbl-postes">Valor de Aquisição de Postes:</td>
                         <td style="font-weight: bold; text-align: right; color: #0f172a;" id="prop-v-postes">--</td>
                     </tr>
                     <!-- Linha de Mão de Obra individual removida conforme solicitação -->
@@ -499,6 +507,9 @@
                     <tr style="font-size: 20px; font-weight: 900; color: #0f172a;">
                         <td style="padding-top: 15px;">INVESTIMENTO TOTAL ESTIMADO:</td>
                         <td style="text-align: right; color: #16a34a; padding-top: 15px;" id="prop-v-total">--</td>
+                    </tr>
+                    <tr id="prop-sem-mo" style="display: none;">
+                        <td colspan="2" style="font-size: 12px; color: #64748b;">Mão de obra não inclusa neste valor.</td>
                     </tr>
                 </table>
             </div>
@@ -555,17 +566,17 @@
             ]
         };
 
-        // Base de Dados de Preços das tabelas Y e Z atualizados
+        // Preços iguais aos de "Preços do ramal" da Pré-venda na plataforma (valores de 17/12/2026)
         const pricingDB = {
             cabos: {
-                "16":  { triplex: 9.59,  quadruplex: 13.12 },
+                "16":  { triplex: 11.12, quadruplex: 13.12 },
                 "25":  { triplex: 14.28, quadruplex: 21.44 },
-                "35":  { triplex: 13.63, quadruplex: 28.54 },
-                "50":  { triplex: 18.90, quadruplex: 35.07 },
+                "35":  { triplex: 19.87, quadruplex: 28.54 },
+                "50":  { triplex: 32.90, quadruplex: 35.40 },
                 "70":  { triplex: 36.19, quadruplex: 41.60 },
-                "95":  { triplex: 47.60, quadruplex: 56.00 },
-                "120": { triplex: 57.80, quadruplex: 68.00 },
-                "150": { triplex: 38.18, quadruplex: 43.50 }
+                "95":  { triplex: 56.00, quadruplex: 55.88 },
+                "120": { triplex: 57.80, quadruplex: 70.00 },
+                "150": { triplex: 75.00, quadruplex: 85.00 }
             },
             pecas: {
                 "PARAFUSO_M16_OLHAL": 35.90,
@@ -590,7 +601,10 @@
                 "ELETRODUTO_PRETO_3": 77.98,
                 "CABECOTE_ALU_3": 32.40,
                 "ABRACADEIRA_3": 5.50,
-                "LUVA_PRETA_3": 10.05
+                "LUVA_PRETA_3": 10.05,
+                // Poste de concreto duplo T 7,5 m / 300 daN: usado de 120 mm² para cima; o frete é um por pedido
+                "POSTE_CONCRETO_DT": 1200.00,
+                "FRETE_POSTE_CONCRETO": 2000.00
             }
         };
 
@@ -685,9 +699,9 @@
 
             if(tab === 'bifasico') {
                 document.getElementById('form-title').innerText = "Entrada de Dados (Bifásico)";
-                document.getElementById('lbl-distancia').innerText = "Comprimento do Ramal (B5)";
+                document.getElementById('lbl-distancia').innerText = "Comprimento do Ramal";
                 document.getElementById('lbl-potencia').innerText = "Soma de Potência Inversores bifásicos";
-                document.getElementById('lbl-tensao').innerText = "Tensão do Sistema (B7)";
+                document.getElementById('lbl-tensao').innerText = "Tensão do Sistema";
                 
                 singlePotContainer.classList.remove('hidden');
                 mistoPotContainer.classList.add('hidden');
@@ -698,9 +712,9 @@
                 `;
             } else if(tab === 'trifasico') {
                 document.getElementById('form-title').innerText = "Entrada de Dados (Trifásico)";
-                document.getElementById('lbl-distancia').innerText = "Comprimento do Ramal (B13)";
+                document.getElementById('lbl-distancia').innerText = "Comprimento do Ramal";
                 document.getElementById('lbl-potencia').innerText = "Soma de Potência Inversores trifásicos";
-                document.getElementById('lbl-tensao').innerText = "Tensão do Sistema (B15)";
+                document.getElementById('lbl-tensao').innerText = "Tensão do Sistema";
 
                 singlePotContainer.classList.remove('hidden');
                 mistoPotContainer.classList.add('hidden');
@@ -711,8 +725,8 @@
                 `;
             } else if(tab === 'misto') {
                 document.getElementById('form-title').innerText = "Entrada de Dados (Trifásico Misto)";
-                document.getElementById('lbl-distancia').innerText = "Distância do Ramal (B21)";
-                document.getElementById('lbl-tensao').innerText = "Tensão de Referência (B24)";
+                document.getElementById('lbl-distancia').innerText = "Comprimento do Ramal";
+                document.getElementById('lbl-tensao').innerText = "Tensão de Referência";
 
                 singlePotContainer.classList.add('hidden');
                 mistoPotContainer.classList.remove('hidden');
@@ -850,7 +864,7 @@
             if (currentTab === 'bifasico') {
                 correnteCalculada = (pot * 1.1 * 1000) / tens;
                 correnteText = `${correnteCalculada.toFixed(2)} A`;
-                document.getElementById('lbl-formula-corrente').innerText = "Fórmula: (B6 * 1.1 * 1000) / B7";
+                document.getElementById('lbl-formula-corrente').innerText = "Potência × 1,1 ÷ tensão";
 
                 secaoQT = (200 * 0.0282 * dist * correnteCalculada) / (4 * tens);
                 tableKey = 'bifasico';
@@ -859,7 +873,7 @@
             } else if (currentTab === 'trifasico') {
                 correnteCalculada = (pot * 1.1 * 1000) / (tens * 1.73);
                 correnteText = `${correnteCalculada.toFixed(2)} A`;
-                document.getElementById('lbl-formula-corrente').innerText = "Fórmula: ((B14 * 1.1 * 1000) / (B15 * 1.73))";
+                document.getElementById('lbl-formula-corrente').innerText = "Potência × 1,1 ÷ (tensão × 1,73)";
 
                 secaoQT = (100 * 1.732 * 0.0282 * dist * correnteCalculada) / (4 * tens);
                 tableKey = 'trifasico';
@@ -872,12 +886,17 @@
                 const corrSomada = corrBi + corrTri;
                 correnteCalculada = corrSomada;
                 correnteText = `Bi: ${corrBi.toFixed(1)} A<br>Tri: ${corrTri.toFixed(1)} A`;
-                document.getElementById('lbl-formula-corrente').innerText = "C22 + C23 (Somatório)";
+                document.getElementById('lbl-formula-corrente').innerText = "Soma bifásica + trifásica";
 
                 secaoQT = (100 * 1.732 * 0.0282 * dist * corrSomada) / (4 * tens);
                 tableKey = 'trifasico';
                 valorMO = globalMetrosCobraveis * 12;
             }
+
+            // Proposta sem mão de obra: o valor sai do total e do PDF
+            const incluirMO = document.getElementById('input-incluir-mo').checked;
+            if (!incluirMO) valorMO = 0;
+            document.getElementById('prop-sem-mo').style.display = incluirMO ? 'none' : 'table-row';
 
             // Guardar valores globais para uso na proposta
             globalValorMO = valorMO;
@@ -902,7 +921,7 @@
 
             globalValorRamal = valorRamal;
 
-            // 4. SUGESTÃO INTELIGENTE DE POSTES (Z10)
+            // 4. SUGESTÃO INTELIGENTE DE POSTES
             let postesSugeridos = 1;
             if (!isConsultarEngenharia) {
                 const bitolaNum = parseFloat(ramalEscolhido);
@@ -913,7 +932,13 @@
             document.getElementById('sugestao-postes-badge').innerText = `Sugerido: ${postesSugeridos}`;
 
             const postesUtilizados = parseFloat(document.getElementById('input-postes').value) || 0;
-            valorPoste = postesUtilizados * 400;
+            const posteConcreto = !isConsultarEngenharia && Number(ramalEscolhido) >= 120;
+            valorPoste = posteConcreto
+                ? postesUtilizados * pricingDB.pecas.POSTE_CONCRETO_DT + (postesUtilizados > 0 ? pricingDB.pecas.FRETE_POSTE_CONCRETO : 0)
+                : postesUtilizados * 400;
+            const usaConcreto = posteConcreto && postesUtilizados > 0;
+            document.getElementById('lbl-fin-poste').innerText = usaConcreto ? "Postes de concreto (com frete):" : "Valor dos Postes:";
+            document.getElementById('prop-lbl-postes').innerText = usaConcreto ? "Postes de Concreto Duplo T 7,5 m / 300 daN (com frete):" : "Valor de Aquisição de Postes:";
 
             // 5. MATERIAIS ADICIONAIS
             activeAdicionaisList = [];
@@ -955,7 +980,7 @@
             } else {
                 document.getElementById('fin-ramal').innerText = formatBRL(valorRamal);
                 document.getElementById('fin-poste').innerText = formatBRL(valorPoste);
-                document.getElementById('fin-mo').innerText = formatBRL(valorMO);
+                document.getElementById('fin-mo').innerText = incluirMO ? formatBRL(valorMO) : "Não inclusa";
                 document.getElementById('fin-adicional').innerText = formatBRL(valorAdicionais);
                 
                 const valorTotal = valorRamal + valorPoste + valorMO + valorAdicionais;
@@ -1030,7 +1055,7 @@
             const urlWebapp = "https://script.google.com/macros/s/AKfycbwGKF2rN5QqBt5TDFidxcmBiur3XZ3tpYNhuwxyI8oTDZqiKRzyfdiRLqwgndelHyIa/exec";
             
             try {
-                const response = await fetch(urlWebapp);
+                const response = await fetch(urlWebapp, { signal: AbortSignal.timeout(20000) });
                 const data = await response.json();
                 
                 if (data.proposalNumber) {
@@ -1040,13 +1065,26 @@
                 }
             } catch (error) {
                 console.error("Falha ao conectar com o servidor central:", error);
-                alert("Não foi possível obter o número sequencial centralizado. Verifique sua conexão.");
-                return "PROP-ENG-ERRO-CONEXAO";
+                return null;
             }
         }
 
         // PREPARAÇÃO DO PDF COM BLOQUEIOS DE SEGURANÇA
         async function generateProposal() {
+            // Primeiro o número: sem ele a proposta não é gerada
+            const botao = document.getElementById('btn-gerar-proposta');
+            if (botao.disabled) return;
+            const textoBotao = botao.innerHTML;
+            botao.disabled = true;
+            botao.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Gerando...';
+            const numeroProposta = await gerarNumeroPropostaCentralizado();
+            botao.disabled = false;
+            botao.innerHTML = textoBotao;
+            if (!numeroProposta) {
+                alert("A proposta não foi gerada: não consegui obter o número dela. Verifique a internet e clique em Gerar Orçamento Comercial de novo.");
+                return;
+            }
+
             const cliente = document.getElementById('input-cliente').value || 'Cliente não informado';
             const vendedor = document.getElementById('input-vendedor').value || 'Não informado';
             const dist = document.getElementById('input-dist').value;
@@ -1088,8 +1126,7 @@
             document.getElementById('prop-padrão-titulo').innerText = tituloPadrao;
             document.getElementById('prop-data').innerText = new Date().toLocaleDateString('pt-PT');
             
-            // Obtém o número sequencial centralizado via Google Sheets de forma assíncrona
-            document.getElementById('prop-ref').innerText = await gerarNumeroPropostaCentralizado();
+            document.getElementById('prop-ref').innerText = numeroProposta;
 
             // Atribuindo dados do Cliente e Vendedor na Proposta Impressa
             document.getElementById('prop-cliente').innerText = cliente;
